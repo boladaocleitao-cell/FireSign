@@ -39,14 +39,15 @@ enum Signer {
             }
         }
 
-        var failure: Error?
-        // O Bool precisa ser checado: o zsign pode falhar sem devolver erro
-        let ok = Zsign.sign(appPath: app.path, provisionPath: Paths.prov(cert).path,
-                            p12Path: Paths.p12(cert).path, p12Password: password,
-                            entitlementsPath: "", removeProvision: true,
-                            completion: { _, error in failure = error })
-        if let failure { throw failure }
-        guard ok else { throw Fail.msg("zsign falhou. Confira certificado e perfil.") }
+        // Apaga a assinatura antiga para conferir se a nova foi criada
+        let signature = app.appendingPathComponent("_CodeSignature")
+        try? fm.removeItem(at: signature)
+        _ = Zsign.sign(appPath: app.path, provisionPath: Paths.prov(cert).path,
+                       p12Path: Paths.p12(cert).path, p12Password: password,
+                       entitlementsPath: "", removeProvision: true,
+                       completion: { _ in })
+        guard fm.fileExists(atPath: signature.appendingPathComponent("CodeResources").path)
+        else { throw Fail.msg("zsign falhou. Confira certificado e perfil.") }
 
         let base = ipa.deletingPathExtension().lastPathComponent
         let out = Paths.dir("Signed").appendingPathComponent("\(base)-signed.ipa")
