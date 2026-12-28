@@ -1,0 +1,20 @@
+name: FireSign
+options: {bundleIdPrefix: com.firesign, deploymentTarget: {iOS: "15.0"}}
+packages:
+  Zsign: {url: "https://github.com/claration/Zsign-Package", branch: package}
+  ZIPFoundation: {url: "https://github.com/weichsel/ZIPFoundation", from: 0.9.19}
+targets:
+  FireSign:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies: [{package: Zsign}, {package: ZIPFoundation}]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: FireSign
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        NSAppTransportSecurity: {NSAllowsLocalNetworking: true}
+    settings:
+      base: {PRODUCT_BUNDLE_IDENTIFIER: com.firesign.app, SWIFT_VERSION: "5.0", TARGETED_DEVICE_FAMILY: "1,2"}
