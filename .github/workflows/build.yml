@@ -5,6 +5,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - run: rm -rf Sources && unzip -o FireSign-v2.zip
       - run: brew install xcodegen && xcodegen generate
       - run: |
           xcodebuild -project FireSign.xcodeproj -scheme FireSign -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -A3 "error:" build.log | head -60; tail -20 build.log; exit 1; }
